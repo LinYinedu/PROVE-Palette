@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "reference_python": "3.10",
+  "model": {
+    "checkpoint": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "weight_dtype": "bfloat16",
+    "attention": "sdpa"
+  },
+  "decoder": {
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "selection_basis": "fixed before validation; no temperature or top-p sweep was used"
+  },
+  "token_budgets": {
+    "single_call": 512,
+    "evidence_role": 128,
+    "color_role": 96,
+    "synthesis_role": 288,
+    "selection_basis": "fixed matched total budget; no role-budget sweep was used"
+  },
+  "seeds": [42, 123, 456, 789, 1024],
+  "numerical_checks": {
+    "delta_e_00_absolute_tolerance": 0.02,
+    "direction_stability_epsilon": 1e-9,
+    "neutral_chroma_epsilon": 1e-6,
+    "selection_basis": "protocol or implementation threshold, not optimized on held-out results"
+  },
+  "validation_replay": {
+    "partition": "validation",
+    "case_ids": [
+      "VAL-01",
+      "VAL-02",
+      "VAL-03",
+      "VAL-04",
+      "VAL-05",
+      "VAL-06",
+      "VAL-07",
+      "VAL-08",
+      "VAL-09",
+      "VAL-10"
+    ],
+    "seeds": [42, 123, 456, 789, 1024],
+    "expected_records": 50,
+    "mandatory_checks": ["schema", "numeric", "source", "semantic"],
+    "selected_policy": "full",
+    "policies": {
+      "format_only": {
+        "column": "format_only",
+        "checks": ["schema"],
+        "selection_eligible": true
+      },
+      "core_without_phrase_rules": {
+        "column": "no_semantic",
+        "checks": ["schema", "numeric", "source"],
+        "selection_eligible": true
+      },
+      "without_source_membership": {
+        "column": "no_provenance",
+        "checks": ["schema", "numeric", "semantic"],
+        "selection_eligible": true
+      },
+      "full": {
+        "column": "full",
+        "checks": ["schema", "numeric", "source", "semantic"],
+        "selection_eligible": true
+      },
+      "full_with_direction": {
+        "column": "full_with_direction",
+        "checks": ["schema", "numeric", "source", "semantic", "direction"],
+        "selection_eligible": false
+      }
+    },
+    "expected_acceptance": {
+      "format_only": 47,
+      "core_without_phrase_rules": 47,
+      "full": 44,
+      "full_with_direction": 44
+    }
+  }
+}
